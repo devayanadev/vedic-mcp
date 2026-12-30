@@ -1,0 +1,10 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "vedic-mcp",
+  "displayName": "Vedic MCP",
+  "version": "0.1.0",
+  "description": "Vedic astrology (Jyotish) charts, dashas, transits, panchanga and prashna, calculated by Devayana's Vedic MCP.",
+  "author": {
+    "name": "Dev Sharma"
+  }
+}

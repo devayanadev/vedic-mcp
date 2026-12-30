@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vedic-mcp": {
+      "type": "http",
+      "url": "https://vedic.devayana.dev/mcp"
+    }
+  }
+}
