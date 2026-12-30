@@ -6,8 +6,8 @@ Use these for the Claude Connectors Directory (claude.ai/directory/manage) and t
 panchanga, yogas, strength, and transit and prashna readings. Calculations use Swiss Ephemeris (Lahiri ayanamsha, whole-sign
 houses). It is a research and learning tool, not predictive advice, medical, legal or financial guidance.
 
-**Endpoints.** Connector URL: `https://dev2180-vedic-mcp-space.hf.space/mcp` (OAuth sign-in with GitHub).
-Reviewer endpoint without sign-in: `https://dev2180-vedic-mcp-space.hf.space/gradio_api/mcp/` (same tools, no saved profile).
+**Endpoints.** Connector URL: `https://vedic.devayana.dev/mcp` (OAuth sign-in with GitHub).
+Reviewer endpoint without sign-in: `https://vedic.devayana.dev/gradio_api/mcp/` (same tools, no saved profile).
 
 **Data.** Birth details are sent per call and not stored unless the user signs in and saves a profile. Privacy page: `/privacy`,
 support page: `/support`.

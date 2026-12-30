@@ -71,3 +71,10 @@ def test_forget_me_erases_every_table_including_reports(monkeypatch):
     assert {t for m, t, p in calls if m == "DELETE"} == {"vedic_reports", "vedic_computed", "vedic_profiles", "vedic_refresh", "vedic_users"}
     assert all(p == {"orcid": "eq.github:123"} for _, _, p in calls)
     assert calls[-1][1] == "vedic_users"  # the user row goes last
+
+
+def test_connect_page_prefills_claude_with_the_published_address(monkeypatch):
+    from vedic_mcp import account, pages
+    monkeypatch.setattr(account, "base_url", lambda: "https://example.test")
+    page = pages.connect_inner()
+    assert "connectorUrl=https%3A%2F%2Fexample.test%2Fmcp" in page and "https://example.test/mcp</p>" in page

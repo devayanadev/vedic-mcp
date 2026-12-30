@@ -1,4 +1,4 @@
-"""Public pages: /privacy, /help and /support.
+"""Public pages: /connect, /privacy, /help and /support.
 
 The facts on these pages (how long sign-ins last, what is stored, which tools exist) are read from the code that does the
 work, so they cannot drift from it. The wording that is the operator's own (name, contact) comes from Space variables:
@@ -153,6 +153,35 @@ you asked and what came back. Avoid putting birth details in the report unless t
 <p>See <a href='/help'>help</a> for how to connect and the list of tools, and <a href='/privacy'>privacy</a> for what is stored.</p>"""
 
 
+def connect_inner() -> str:
+    from urllib.parse import quote
+    from vedic_mcp import account
+    url = account.base_url() + "/mcp"
+    add = ("https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName="
+           + quote("Vedic MCP", safe="") + "&connectorUrl=" + quote(url, safe=""))
+    return f"""<h2>Connect Vedic MCP</h2>
+<p>Copy this address:</p>
+<p class=token>{html.escape(url)}</p>
+
+<h3>Claude</h3>
+<p><a href='{html.escape(add, quote=True)}' rel='noopener'><b>Add to Claude</b></a></p>
+<p class=fine>Opens Claude with the name and address filled in: choose Add, then sign in. If nothing is filled in (this can
+happen on a phone), open claude.ai in the browser, go to Customize, Connectors, Add custom connector and paste the
+address. A free Claude account has room for one custom connector.</p>
+
+<h3>ChatGPT</h3>
+<ol>
+<li>Open <a href='https://chatgpt.com/plugins' rel='noopener'>chatgpt.com/plugins</a> on the web (not in the phone app).</li>
+<li>Press +, then <i>Add custom MCP server</i>, paste the address and sign in.</li>
+</ol>
+<p class=fine>OpenAI limits this to some plans and workspaces. If you do not see the option, your plan does not offer it yet.</p>"""
+
+
+async def connect(request):
+    from vedic_mcp import account
+    return account._page(connect_inner(), wide=True)
+
+
 async def privacy(request):
     from vedic_mcp import account
     return account._page(privacy_inner(), wide=True)
@@ -170,4 +199,4 @@ async def support(request):
 
 def routes() -> list:
     from starlette.routing import Route
-    return [Route("/privacy", privacy), Route("/help", help_page), Route("/support", support)]
+    return [Route("/connect", connect), Route("/privacy", privacy), Route("/help", help_page), Route("/support", support)]
