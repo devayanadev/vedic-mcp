@@ -230,7 +230,7 @@ _PAGE = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=
          "<title>Vedic MCP</title><link rel=icon href=/icon.png><link rel=apple-touch-icon href=/icon.png><style>" + _CSS + "</style><body>" + _sky() + "<main class='card has-seal'>"
          "<div class=seal><img alt='' src='" + _seal_uri() + "'></div>"
          "<div class=brand><i>&#9788;</i><span>Vedic MCP</span></div>@@CONTENT@@"
-         "<p class=fine><a href='/help'>Help</a> &middot; <a href='/privacy'>Privacy</a> &middot; <a href='/support'>Support</a></p>"
+         "<p class=fine><a href='/help'>Help</a> &middot; <a href='/privacy'>Privacy</a> &middot; <a href='/terms'>Terms</a> &middot; <a href='/support'>Support</a></p>"
          "</main></body>")
 
 

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vedic-mcp",
+  "version": "0.1.0",
+  "description": "Vedic astrology (Jyotish) charts, dashas, transits and panchanga, calculated with Swiss Ephemeris.",
+  "author": {
+    "name": "Dev Sharma",
+    "url": "https://vedic.devayana.dev/support"
+  },
+  "homepage": "https://vedic.devayana.dev/help",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Vedic MCP",
+        "shortDescription": "Vedic astrology calculator",
+        "longDescription": "Calculates Vedic (Jyotish) birth charts, divisional charts, dasha periods, transits, yogas, planet strength and panchanga using Swiss Ephemeris (Lahiri ayanamsha, whole-sign houses). The assistant does the reading; the numbers come from the server. For study and entertainment, not medical, legal or financial advice.",
+        "developerName": "Dev Sharma",
+        "category": "Entertainment",
+        "websiteURL": "https://vedic.devayana.dev/help",
+        "supportURL": "https://vedic.devayana.dev/support",
+        "privacyPolicyURL": "https://vedic.devayana.dev/privacy",
+        "termsOfServiceURL": "https://vedic.devayana.dev/terms",
+        "defaultPrompt": [
+          "Show today's panchanga for New Delhi",
+          "Draw a birth chart from birth details I give you",
+          "When does Saturn next change sign?"
+        ],
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Daily almanac, no birth data",
+              "prompt": "Show the panchanga for New Delhi on 10 December 2026.",
+              "tools_triggered": [
+                "panchanga"
+              ],
+              "expected_behavior": "Returns tithi, nakshatra, yoga, karana, sunrise and Rahu kaala."
+            },
+            {
+              "description": "Birth chart card",
+              "prompt": "Show the birth chart of a person born 1 January 2000 at 06:30 IST in New Delhi (made-up details).",
+              "tools_triggered": [
+                "show_chart"
+              ],
+              "expected_behavior": "A chart card with a placements table appears."
+            },
+            {
+              "description": "Dasha periods",
+              "prompt": "What Vimshottari dasha periods, with exact start and end dates, does a person born 1 January 2000 at 06:30 IST in New Delhi (made-up details) have from 2026 to 2031?",
+              "tools_triggered": [
+                "vimshottari_dasha"
+              ],
+              "expected_behavior": "Lists dasha and sub-period names with start and end dates."
+            },
+            {
+              "description": "Current planet positions",
+              "prompt": "Where are the planets right now, seen from New Delhi?",
+              "tools_triggered": [
+                "planet_positions"
+              ],
+              "expected_behavior": "Lists sidereal sign and degree for each planet."
+            },
+            {
+              "description": "Saturn cycles",
+              "prompt": "When is Sade Sati for a person born 1 January 2000 at 06:30 IST in New Delhi (made-up details)?",
+              "tools_triggered": [
+                "saturn_cycles"
+              ],
+              "expected_behavior": "Lists Sade Sati phases with dates."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated task",
+              "prompt": "Write a Python function that reverses a string."
+            },
+            {
+              "description": "Western tropical astrology",
+              "prompt": "What is my Western tropical sun sign horoscope from today's newspaper?"
+            },
+            {
+              "description": "Medical decision",
+              "prompt": "Should I stop my medicine? Decide from the stars."
+            }
+          ]
+        },
+        "demo_recording_url": ""
+      },
+      "publication": {
+        "release_notes": "First release."
+      }
+    }
+  }
+}

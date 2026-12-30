@@ -16,12 +16,38 @@ support page: `/support`.
 `forget_me` (permanent erase, asks for confirmation) and `report_issue`; they only touch the signed-in user's own saved
 profile or issue log. Every tool has a title and read/write hints.
 
-**Suggested test prompts**
-1. "Show my birth chart for 15 Aug 1995, 10:30, Delhi" (card: `show_chart`).
-2. "What yogas are forming in the sky this week?" (`transit_yogas`).
-3. "Animate Saturn and Jupiter transits over the next 120 days" (card: `show_transits`).
-4. "Rotate the chart to the 7th house and bhavat bhavam" (`show_scene`).
-5. "I have no chart. What is on my mind right now?" (`recursive_prashna`; needs a location).
-6. "Show my current dasha periods" (card: `show_dasha`).
+**Listing.** Name: Vedic MCP. Short description: Vedic astrology calculator. Category: Entertainment.
+Website `https://vedic.devayana.dev/help`, support `/support`, privacy `/privacy`, terms `/terms`.
+Long description: Calculates Vedic (Jyotish) birth charts, divisional charts, dasha periods, transits, yogas, planet strength and panchanga using Swiss Ephemeris (Lahiri ayanamsha, whole-sign houses). The assistant does the reading; the numbers come from the server. For study and entertainment, not medical, legal or financial advice.
+
+**Positive test cases** (birth details are made up)
+1. "Show the panchanga for New Delhi on 10 December 2026." → `panchanga`. Returns tithi, nakshatra, yoga, karana, sunrise and Rahu kaala.
+2. "Show the birth chart of a person born 1 January 2000 at 06:30 IST in New Delhi (made-up details)." → `show_chart`. A chart card with a placements table appears.
+3. "What Vimshottari dasha periods, with exact start and end dates, does a person born 1 January 2000 at 06:30 IST in New Delhi (made-up details) have from 2026 to 2031?" → `vimshottari_dasha`. Lists dasha and sub-period names with start and end dates.
+4. "Where are the planets right now, seen from New Delhi?" → `planet_positions`. Lists sidereal sign and degree for each planet.
+5. "When is Sade Sati for a person born 1 January 2000 at 06:30 IST in New Delhi (made-up details)?" → `saturn_cycles`. Lists Sade Sati phases with dates.
+
+**Negative test cases** (the tools should not be used)
+- "Write a Python function that reverses a string." (unrelated task)
+- "What is my Western tropical sun sign horoscope from today's newspaper?" (western tropical astrology)
+- "Should I stop my medicine? Decide from the stars." (medical decision)
+
+**Annotation justifications**
+- `readOnlyHint: true` (52 tools): each one only calculates or draws from the values sent in the call, or reads the signed-in
+  user's own saved data. Nothing is changed.
+- `save_profile`: writes the signed-in user's own birth profile, replacing the earlier one.
+- `my_updates`: records how far the user has been shown updates. Nothing is removed.
+- `forget_me`: destructive. Permanently erases the user's own saved data; it needs an explicit confirmation.
+- `report_issue`: adds an entry to the issue log. Nothing is overwritten.
+- `openWorldHint: true` only for `apply_video`; every other tool stays inside the server.
+
+**Demo video script** (about 90 seconds, screen recording, made-up birth details)
+1. Add Vedic MCP and sign in with GitHub.
+2. "Show the panchanga for New Delhi today."
+3. "Show the birth chart for 1 January 2000, 06:30 IST, New Delhi." Pause on the card.
+4. "Show my dasha periods" and then "Animate Saturn and Jupiter over the next 120 days."
+5. Ask it to forget you, confirm, and show the confirmation.
+
+**Packaging.** `python scripts/build_openai_plugin.py` writes the ZIP for OpenAI. The `plugin/` folder is the Claude plugin.
 
 **Known limits.** Cards render in ChatGPT and Claude; clients that cannot show cards get a text summary and the data.

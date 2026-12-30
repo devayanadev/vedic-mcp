@@ -78,3 +78,9 @@ def test_connect_page_prefills_claude_with_the_published_address(monkeypatch):
     monkeypatch.setattr(account, "base_url", lambda: "https://example.test")
     page = pages.connect_inner()
     assert "connectorUrl=https%3A%2F%2Fexample.test%2Fmcp" in page and "https://example.test/mcp</p>" in page
+
+
+def test_terms_page_is_served_and_linked():
+    from vedic_mcp import account, pages
+    assert any(getattr(r, "path", "") == "/terms" for r in pages.routes())
+    assert "href='/terms'" in account._PAGE and "Not advice" in pages.terms_inner()

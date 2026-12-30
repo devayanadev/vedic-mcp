@@ -1,4 +1,4 @@
-"""Public pages: /connect, /privacy, /help and /support.
+"""Public pages: /connect, /terms, /privacy, /help and /support.
 
 The facts on these pages (how long sign-ins last, what is stored, which tools exist) are read from the code that does the
 work, so they cannot drift from it. The wording that is the operator's own (name, contact) comes from Space variables:
@@ -177,6 +177,32 @@ address. A free Claude account has room for one custom connector.</p>
 <p class=fine>OpenAI limits this to some plans and workspaces. If you do not see the option, your plan does not offer it yet.</p>"""
 
 
+def terms_inner() -> str:
+    contact = contact_html()
+    return f"""<h2>Terms of use</h2>
+<p class=fine>Last updated 2026-12-30. Vedic MCP is a personal research project run by {_operator()}.</p>
+<h3>What you get</h3>
+<p>Vedic astrology calculations and drawings for use through an AI assistant. It is free, and comes as it is, with no
+promise that it is accurate, complete or always available. It may change or stop at any time.</p>
+<h3>Not advice</h3>
+<p>Astrology is a tradition, not proven prediction. Results are for study and entertainment. Do not rely on them for
+medical, legal, financial or other important decisions.</p>
+<h3>Fair use</h3>
+<p>Do not use the service to break the law, to harm or overload it, to get around its limits, or to enter another person's
+birth details without their permission. Access may be limited or removed for that.</p>
+<h3>Other services</h3>
+<p>Your AI assistant and your sign-in provider have their own terms. The source code is published under its own licence
+(AGPL-3.0); these terms cover the hosted service.</p>
+<h3>Responsibility</h3>
+<p>To the extent the law allows, the operator is not liable for loss arising from use of the service.</p>
+<p>{('Contact: ' + contact + '. ') if contact else ''}See <a href='/privacy'>privacy</a> for what is stored.</p>"""
+
+
+async def terms(request):
+    from vedic_mcp import account
+    return account._page(terms_inner(), wide=True)
+
+
 async def connect(request):
     from vedic_mcp import account
     return account._page(connect_inner(), wide=True)
@@ -199,4 +225,4 @@ async def support(request):
 
 def routes() -> list:
     from starlette.routing import Route
-    return [Route("/connect", connect), Route("/privacy", privacy), Route("/help", help_page), Route("/support", support)]
+    return [Route("/connect", connect), Route("/terms", terms), Route("/privacy", privacy), Route("/help", help_page), Route("/support", support)]
