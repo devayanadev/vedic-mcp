@@ -37,7 +37,7 @@ def test_every_table_the_server_writes_is_covered_by_the_privacy_page():
     """If someone adds a table, this fails until the privacy page and this list are updated together."""
     src = open(os.path.join(ROOT, "vedic_mcp", "storage.py"), encoding="utf-8").read()
     tables = set(re.findall(r'_req\(\s*"[A-Z]+",\s*"(\w+)"', src))
-    assert tables == {"vedic_users", "vedic_refresh", "vedic_reports", "vedic_profiles", "vedic_computed"}, tables
+    assert tables == {"vedic_users", "vedic_refresh", "vedic_reports", "vedic_profiles", "vedic_computed", "vedic_readings"}, tables
 
 
 def test_help_lists_every_tool_and_reviewer_steps_use_real_tools(client):
@@ -68,7 +68,7 @@ def test_forget_me_erases_every_table_including_reports(monkeypatch):
     calls = []
     monkeypatch.setattr(storage, "_req", lambda method, table, params=None, body=None, prefer="": calls.append((method, table, params)))
     storage.delete_user("github:123")
-    assert {t for m, t, p in calls if m == "DELETE"} == {"vedic_reports", "vedic_computed", "vedic_profiles", "vedic_refresh", "vedic_users"}
+    assert {t for m, t, p in calls if m == "DELETE"} == {"vedic_reports", "vedic_computed", "vedic_profiles", "vedic_refresh", "vedic_users", "vedic_readings"}
     assert all(p == {"orcid": "eq.github:123"} for _, _, p in calls)
     assert calls[-1][1] == "vedic_users"  # the user row goes last
 

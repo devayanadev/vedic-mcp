@@ -14,10 +14,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("ORCID_CLIENT_SECRET", "testsecret")
 import pytest
 
-from vedic_mcp import api_tools, toolmeta
+from vedic_mcp import api_tools, shivshakti, toolmeta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WRITERS = {"save_profile", "my_updates", "forget_me", "report_issue"}
+WRITERS = {"save_profile", "my_updates", "forget_me", "report_issue", "record_reading", "record_outcome"}
 
 
 def test_table_matches_the_tool_list_exactly():
@@ -25,7 +25,7 @@ def test_table_matches_the_tool_list_exactly():
     assert names == set(toolmeta.TABLE), (names ^ set(toolmeta.TABLE))
 
 
-def test_only_the_four_writers_are_not_read_only():
+def test_only_the_listed_writers_are_not_read_only():
     assert {n for n in toolmeta.TABLE if not toolmeta.annotations_for(n)["readOnlyHint"]} == WRITERS
     d = {n for n in toolmeta.TABLE if toolmeta.annotations_for(n)["destructiveHint"]}
     assert d == {"forget_me"}
@@ -77,7 +77,7 @@ def _tools(space_id: str | None):
 def test_served_tools_carry_title_and_hints(space):
     tools = _tools(space)
     prefix = ""  # the Space-name prefix is removed on purpose
-    assert len(tools) == len(toolmeta.TABLE) == len(api_tools.TOOLS)
+    assert {t.name for t in tools} == shivshakti.SHIV and len(toolmeta.TABLE) == len(api_tools.TOOLS)
     for t in tools:
         assert t.name.startswith(prefix) and len(t.name) <= 64 and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", t.name), t.name
         key = toolmeta.key_for(t.name)
@@ -100,11 +100,12 @@ def test_key_for_resolves_prefixed_names_unambiguously():
 
 def test_served_names_are_plain_and_unique_even_on_a_space():
     names = [t.name for t in _tools("dev2180/vedic-mcp-space")]
-    assert sorted(names) == sorted(fn.__name__ for fn in api_tools.TOOLS)  # exactly our function names, no prefix
+    assert sorted(names) == sorted(shivshakti.SHIV)  # exactly our function names, no prefix
     assert "outlook" in names and not any(n.startswith("vedic") for n in names)
 
 
-def test_every_tool_has_a_guide_and_keeps_its_original_description():
+def test_every_tool_has_a_guide_and_keeps_its_original_description(monkeypatch):
+    monkeypatch.setenv("VEDIC_TOOLSET", "all")
     by_name = {fn.__name__: fn for fn in api_tools.TOOLS}
     assert set(toolmeta.GUIDE) == set(by_name)
     for t in _tools(None):

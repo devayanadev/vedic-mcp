@@ -82,8 +82,9 @@ def chart_data(natal_datetime_iso: str, natal_latitude: float, natal_longitude: 
 
 
 # ------------------------------------------------------------ forecast tools
-def moon_forecast(natal_datetime_iso: str, natal_latitude: float, natal_longitude: float,
-                  start_date: str = "", days: int = 30) -> str:
+def moon_forecast(natal_datetime_iso: str = "", natal_latitude: float = 0.0, natal_longitude: float = 0.0,
+                  start_date: str = "", days: int = 30,
+    token: str = "", request: gr.Request = None) -> str:
     """Compute the Moon's future path from the ephemeris: every sign change, nakshatra change and
     tithi change (incl. new/full moon) with exact IST times, plus the house each sign falls in from
     the natal lagna and from the natal Moon. Use this instead of searching websites for Moon
@@ -95,15 +96,19 @@ def moon_forecast(natal_datetime_iso: str, natal_latitude: float, natal_longitud
         natal_longitude: Birth longitude.
         start_date: First day, YYYY-MM-DD (IST). Empty means today.
         days: Length of the window in days (1-366).
+        token: Private token; empty when signed in.
     """
     def go():
+        from vedic_mcp import account
+        iso, lat, lon, _ = account.resolve_birth(natal_datetime_iso, natal_latitude, natal_longitude, token, request)
         from vedic_mcp import forecast
-        return forecast.moon_forecast(natal_datetime_iso, natal_latitude, natal_longitude, start_date, days)
+        return forecast.moon_forecast(iso, lat, lon, start_date, days)
     return _run(go)
 
 
-def transit_events(natal_datetime_iso: str, natal_latitude: float, natal_longitude: float,
-                   start_date: str = "", days: int = 365, planets: str = "") -> str:
+def transit_events(natal_datetime_iso: str = "", natal_latitude: float = 0.0, natal_longitude: float = 0.0,
+                   start_date: str = "", days: int = 365, planets: str = "",
+    token: str = "", request: gr.Request = None) -> str:
     """Compute future sign changes (ingresses) and retrograde/direct stations of the planets with
     exact IST times and natal houses. Covers months to years (max 3660 days per call). Default
     planets: Sun, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu (Moon: use moon_forecast).
@@ -115,16 +120,20 @@ def transit_events(natal_datetime_iso: str, natal_latitude: float, natal_longitu
         start_date: First day, YYYY-MM-DD (IST). Empty means today.
         days: Window length in days (1-3660).
         planets: Optional comma list, e.g. "Saturn,Jupiter,Rahu". Empty means all.
+        token: Private token; empty when signed in.
     """
     def go():
+        from vedic_mcp import account
+        iso, lat, lon, _ = account.resolve_birth(natal_datetime_iso, natal_latitude, natal_longitude, token, request)
         from vedic_mcp import forecast
-        return forecast.transit_events(natal_datetime_iso, natal_latitude, natal_longitude,
+        return forecast.transit_events(iso, lat, lon,
                                        start_date, days, planets)
     return _run(go)
 
 
-def transit_series(natal_datetime_iso: str, natal_latitude: float, natal_longitude: float,
-                   start_date: str = "", days: int = 90, step_days: int = 7) -> str:
+def transit_series(natal_datetime_iso: str = "", natal_latitude: float = 0.0, natal_longitude: float = 0.0,
+                   start_date: str = "", days: int = 90, step_days: int = 7,
+    token: str = "", request: gr.Request = None) -> str:
     """Snapshot table of all nine grahas (sign, degree, natal house, retrograde; Moon with
     nakshatra) at regular dates in the future, e.g. weekly for 3 months or monthly for 5 years.
     Max 400 rows.
@@ -136,10 +145,13 @@ def transit_series(natal_datetime_iso: str, natal_latitude: float, natal_longitu
         start_date: First day, YYYY-MM-DD (IST). Empty means today.
         days: Window length in days.
         step_days: Days between rows (1 = daily, 30 = roughly monthly).
+        token: Private token; empty when signed in.
     """
     def go():
+        from vedic_mcp import account
+        iso, lat, lon, _ = account.resolve_birth(natal_datetime_iso, natal_latitude, natal_longitude, token, request)
         from vedic_mcp import forecast
-        return forecast.transit_series(natal_datetime_iso, natal_latitude, natal_longitude,
+        return forecast.transit_series(iso, lat, lon,
                                        start_date, days, step_days)
     return _run(go)
 
@@ -218,8 +230,9 @@ def dasha_outlook(natal_datetime_iso: str, natal_latitude: float, natal_longitud
     return _run(go)
 
 
-def transit_triggers(natal_datetime_iso: str, natal_latitude: float, natal_longitude: float,
-                     start_date: str = "", days: int = 365, planets: str = "") -> str:
+def transit_triggers(natal_datetime_iso: str = "", natal_latitude: float = 0.0, natal_longitude: float = 0.0,
+                     start_date: str = "", days: int = 365, planets: str = "",
+    token: str = "", request: gr.Request = None) -> str:
     """Slow-planet transit effects on this chart: Saturn/Jupiter/Rahu/Ketu stays by sign with
     houses from lagna and Moon (Sade Sati phases, Ashtama Shani, classical gochar), and exact
     IST dates when Saturn, Jupiter, Rahu, Ketu or Mars conjoin each natal planet or the lagna.
@@ -231,10 +244,13 @@ def transit_triggers(natal_datetime_iso: str, natal_latitude: float, natal_longi
         start_date: First day, YYYY-MM-DD (IST). Empty means today.
         days: Window length in days (1-3660).
         planets: Optional comma list of transiting planets; default Saturn,Jupiter,Rahu,Ketu,Mars.
+        token: Private token; empty when signed in.
     """
     def go():
+        from vedic_mcp import account
+        iso, lat, lon, _ = account.resolve_birth(natal_datetime_iso, natal_latitude, natal_longitude, token, request)
         from vedic_mcp import combos
-        return combos.transit_triggers(natal_datetime_iso, natal_latitude, natal_longitude,
+        return combos.transit_triggers(iso, lat, lon,
                                        start_date, days, planets)
     return _run(go)
 
@@ -908,6 +924,102 @@ def issue_log(limit: int = 20, status: str = "open", token: str = "", request: g
     return _run(go)
 
 
+def start_consultation(question: str, level: str = "new", language: str = "", distressed: bool = False,
+                       token: str = "", request: gr.Request = None) -> str:
+    """Start here when a person asks about their life, such as marriage, work or health. Returns how to lead the
+    conversation, the next step, and earlier saved readings.
+
+    Args:
+        question: What they asked, in one sentence, without names.
+        level: new, curious or practitioner, judged from how they write.
+        language: Language they are writing in.
+        distressed: True if they sound very upset or at risk.
+        token: Private token; empty when signed in.
+    """
+    def go():
+        from vedic_mcp import consultation
+        return consultation.start_consultation(question, level, language, distressed, token, request)
+    return _run(go)
+
+
+def record_reading(statement: str, user_agreed: bool = False, kind: str = "advice", basis: str = "",
+                   replaces_id: int = 0, reason_for_change: str = "", token: str = "",
+                   request: gr.Request = None) -> str:
+    """Save one thing you told the signed-in user, only after they agree, so later advice stays consistent.
+
+    Args:
+        statement: What you told them, without names.
+        user_agreed: True only if they said yes to saving.
+        kind: past_claim, advice or window.
+        basis: The rule or period it rests on, such as "Venus-Saturn dasha".
+        replaces_id: Id of the earlier reading this one changes (0 if none).
+        reason_for_change: Why it changed.
+        token: Private token; empty when signed in.
+    """
+    def go():
+        from vedic_mcp import consultation
+        return consultation.record_reading(statement, user_agreed, kind, basis, replaces_id, reason_for_change,
+                                           token, request)
+    return _run(go)
+
+
+def record_outcome(reading_id: int, outcome: str, what_happened: str = "", token: str = "",
+                   request: gr.Request = None) -> str:
+    """Mark a saved reading as hit, miss, partly or unclear, using what the user says really happened.
+
+    Args:
+        reading_id: Id returned by record_reading.
+        outcome: hit, miss, partly or unclear.
+        what_happened: Their account, briefly, without names.
+        token: Private token; empty when signed in.
+    """
+    def go():
+        from vedic_mcp import consultation
+        return consultation.record_outcome(reading_id, outcome, what_happened, token, request)
+    return _run(go)
+
+
+def whats_new() -> str:
+    """What is new in this server, what the user can try now, what is coming and how to send an idea."""
+    def go():
+        from vedic_mcp import news
+        return news.whats_new()
+    return _run(go)
+
+
+def find_calculation(need: str, limit: int = 4) -> str:
+    """Look up the specialist tools that are not in your list: divisional charts, yogas, strength numbers, eclipses,
+    Saturn cycles, muhurta, prashna, remedies, Moon forecasts and more. Returns names and arguments.
+
+    Args:
+        need: What you want to work out, in a few words.
+        limit: How many to return, 1-8.
+    """
+    def go():
+        from vedic_mcp import shivshakti
+        return shivshakti.find_calculation(need, limit)
+    return _run(go)
+
+
+def run_calculation(name: str, arguments: str = "", token: str = "", request: gr.Request = None) -> str:
+    """Run a specialist tool returned by find_calculation. These only calculate; none of them changes saved data.
+
+    Args:
+        name: Tool name from find_calculation.
+        arguments: JSON object of its arguments, such as {"days": 30}. Empty uses the defaults.
+        token: Private token; empty when signed in.
+    """
+    from vedic_mcp import shivshakti
+    try:
+        return shivshakti.run_calculation(name, arguments, token, request)
+    except ValueError as exc:
+        message = str(exc)
+
+        def fail():
+            raise ValueError(message)
+        return _run(fail)
+
+
 def chart_layouts(style: str = "all") -> str:
     """Everything needed to draw a Vedic chart yourself, in any style: geometry for the North Indian diamond,
     South Indian grid and circular wheel (each cell as an SVG path with text and label anchor points), how signs and
@@ -1153,7 +1265,8 @@ TOOLS = [outlook, apply_video, health, planet_positions, transit_now, chart_data
          shadbala, ashtakavarga, yoga_analysis, arudha_analysis, nakshatra_analysis, spiritual_analysis,
          upaya_analysis, panchanga, muhurta, prashna,
          save_profile, my_profile, my_updates, forget_me, report_issue, issue_log, chart_layouts, render_chart, render_chart_image, bhavat_bhavam, show_chart,
-         show_transits, show_dasha, show_today, show_strength, show_scene, recursive_prashna, transit_yogas]
+         show_transits, show_dasha, show_today, show_strength, show_scene, recursive_prashna, transit_yogas,
+         start_consultation, record_reading, record_outcome, whats_new, find_calculation, run_calculation]
 
 
 def _inputs(fn):

@@ -2,7 +2,7 @@ name: Publish to PyPI
 
 # Releases ship when a version tag is pushed, e.g. `git tag v0.1.1 && git push --tags`.
 # Auth: PyPI trusted publishing only, so no upload token is stored anywhere. The publisher is
-# registered on pypi.org (project vedic-mcp, repo dev2180/vedic-mcp, workflow publish.yml).
+# registered on pypi.org (project vedic-mcp, repo devayanadev/vedic-mcp, workflow publish.yml).
 # The build job has no publishing rights; only the publish job can request the PyPI identity token.
 on:
   push:

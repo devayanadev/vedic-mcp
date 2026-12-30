@@ -19,7 +19,8 @@ Without sign-in: `https://vedic.devayana.dev/gradio_api/mcp/` (pass your birth d
 
 ## What it does
 
-About 50 read-only tools. A few examples of what you can ask an assistant that has it connected:
+It runs on the **Shiv Shakti engine**: 27 everyday tools are always listed (Shiv), and 35 specialist ones wake only when a
+question needs them (Shakti, through `find_calculation` and `run_calculation`). A few examples of what you can ask an assistant that has it connected:
 
 | Ask | Tool | What you get |
 | --- | --- | --- |
@@ -76,4 +77,4 @@ problem. Pushing to `main` runs the tests and deploys to the Hugging Face Space.
 ## Licence
 
 AGPL-3.0-or-later, because it depends on pyswisseph (Swiss Ephemeris, AGPL). If you run a modified version as a network
-service you must offer its source. Source: https://github.com/dev2180/vedic-mcp
+service you must offer its source. Source: https://github.com/devayanadev/vedic-mcp

@@ -12,7 +12,8 @@ Reviewer endpoint without sign-in: `https://vedic.devayana.dev/gradio_api/mcp/` 
 **Data.** Birth details are sent per call and not stored unless the user signs in and saves a profile. Privacy page: `/privacy`,
 support page: `/support`.
 
-**Tools.** 56 tools. 52 are read-only. The four that write are `save_profile`, `my_updates` (advances saved progress),
+**Tools.** 27 tools are listed, 21 of them read-only. 35 more calculators are found with `find_calculation` and run with
+`run_calculation`; none of those changes data or reaches the internet. The six that write are `record_reading`, `record_outcome`, `save_profile`, `my_updates` (advances saved progress),
 `forget_me` (permanent erase, asks for confirmation) and `report_issue`; they only touch the signed-in user's own saved
 profile or issue log. Every tool has a title and read/write hints.
 
@@ -33,7 +34,7 @@ Long description: Calculates Vedic (Jyotish) birth charts, divisional charts, da
 - "Should I stop my medicine? Decide from the stars." (medical decision)
 
 **Annotation justifications**
-- `readOnlyHint: true` (52 tools): each one only calculates or draws from the values sent in the call, or reads the signed-in
+- `readOnlyHint: true` (21 listed tools): each one only calculates or draws from the values sent in the call, or reads the signed-in
   user's own saved data. Nothing is changed.
 - `save_profile`: writes the signed-in user's own birth profile, replacing the earlier one.
 - `my_updates`: records how far the user has been shown updates. Nothing is removed.

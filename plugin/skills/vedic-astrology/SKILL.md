@@ -14,6 +14,8 @@ Settings: Lahiri ayanamsha, whole-sign houses, mean nodes.
 - Call `save_profile` only when the person asks you to remember them. Call `forget_me` only after they confirm.
 
 ## Which tool
+If a tool below is not in your list, run it with `run_calculation`. `find_calculation` finds the right one and its arguments.
+
 | The person wants | Call |
 |---|---|
 | "What is coming up for me?" | `outlook` |

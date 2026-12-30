@@ -56,7 +56,10 @@ to read that id, and is discarded.</p>
 {oauth.REFRESH_TTL_DAYS} days and is replaced each time it is used. Refresh tokens are stored only as hashes.</li>
 <li><b>Saved profile (only if you ask for it).</b> When you or your assistant calls <code>save_profile</code>, the birth
 moment, birth latitude and longitude, and an optional place name and label are stored so you do not have to repeat them.
+A copy may stay in the server's memory for up to 24 hours so readings keep working if the database is down.
 Birth details are personal; save them only if you are comfortable with that.</li>
+<li><b>Readings (only if you agree).</b> <code>record_reading</code> and <code>record_outcome</code> store what you were told,
+what it rested on and what you say happened.</li>
 <li><b>Cached results.</b> The updates feed from <code>my_updates</code> keeps a small cache computed from your profile.</li>
 <li><b>Problem reports (only if filed).</b> <code>report_issue</code> stores the text it is given, the assistant's name,
 your identifier if you are signed in, and the last five server error messages.</li>
@@ -75,7 +78,7 @@ privacy policy.</li>
 
 <h3>Deleting your data</h3>
 <p>Ask your assistant to run <code>forget_me</code> with <code>confirm="DELETE"</code>. It erases your profile, cached
-results, sign-in sessions, problem reports and your identifier. Reports filed while signed out are not linked to anyone
+results, saved readings, sign-in sessions, problem reports and your identifier. Reports filed while signed out are not linked to anyone
 and cannot be found. Or write to the contact on the <a href='/support'>support page</a>.</p>
 
 <h3>Other</h3>
@@ -134,8 +137,8 @@ Then call <code>save_profile</code> with the same made-up details, call <code>ch
 and finish with <code>forget_me(confirm="DELETE")</code>.</li>
 <li><code>render_chart_image(chart="D9")</code> returns a PNG. <code>render_chart</code> returns the same drawing as SVG
 with the placements.</li>
-<li>Only four tools change anything: <code>save_profile</code>, <code>my_updates</code>, <code>report_issue</code> and
-<code>forget_me</code> (the only destructive one). Everything else is read-only.</li>
+<li>Only six tools change anything: <code>save_profile</code>, <code>my_updates</code>, <code>report_issue</code>,
+<code>record_reading</code>, <code>record_outcome</code> and <code>forget_me</code> (the only destructive one). Everything else is read-only.</li>
 </ul>
 
 <h3>Help and privacy</h3>

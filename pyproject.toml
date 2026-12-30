@@ -29,9 +29,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/dev2180/vedic-mcp"
-Source = "https://github.com/dev2180/vedic-mcp"
-Issues = "https://github.com/dev2180/vedic-mcp/issues"
+Homepage = "https://github.com/devayanadev/vedic-mcp"
+Source = "https://github.com/devayanadev/vedic-mcp"
+Issues = "https://github.com/devayanadev/vedic-mcp/issues"
 
 [project.scripts]
 vedic-mcp = "vedic_mcp.cli:main"

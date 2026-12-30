@@ -79,7 +79,7 @@ def test_no_real_birth_details_in_new_tests():
 def test_non_read_tools_are_deliberate():
     # Adding a writer or a destructive tool must be a conscious edit to this set, and to the guidelines.
     writers = {n for n in TOOLS if not toolmeta.annotations_for(n)["readOnlyHint"]}
-    assert writers == {"save_profile", "my_updates", "forget_me", "report_issue"}, writers
+    assert writers == {"save_profile", "my_updates", "forget_me", "report_issue", "record_reading", "record_outcome"}, writers
 
 
 def test_guidelines_file_exists_and_mentions_the_registries():

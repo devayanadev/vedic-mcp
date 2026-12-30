@@ -17,12 +17,13 @@ from vedic_mcp import api_tools
 
 BIRTH = dict(natal_datetime_iso="2000-01-01T06:30:00+05:30", natal_latitude=28.6139, natal_longitude=77.209)
 MOMENT = dict(datetime_iso="2026-12-10T12:00:00+05:30", latitude=28.6139, longitude=77.209)
-SKIP = {"apply_video", "report_issue", "save_profile", "forget_me", "my_updates", "my_profile", "issue_log"}  # need network/account
+SKIP = {"apply_video", "report_issue", "save_profile", "forget_me", "my_updates", "my_profile", "issue_log",
+        "record_reading", "record_outcome", "run_calculation"}  # run_calculation: tests/test_shivshakti.py  # need network/account
 RESPONSE_LIMIT = 20_000  # characters, about 5,000 tokens
 EXCEPTIONS = {"transit_animation_html": 40_000,  # a whole self-contained HTML page
               "transit_animation_data": 30_000,
               "show_transits": 30_000}  # frame data for the card; it travels as page-only _meta, not in the model's text  # raw frames the model can render itself
-TOOL_LIST_LIMIT = 68_000   # characters of titles + descriptions + parameter schemas for all tools (raised from 58,000 for the five card tools)
+TOOL_LIST_LIMIT = 36_000   # characters of titles + descriptions + parameter schemas for all tools in Shiv (was 72,000 when all 62 were listed)
 PER_TOOL_LIMIT = 3_000
 PNG_LIMIT = 150_000  # bytes at the default width
 
@@ -43,6 +44,10 @@ def test_default_response_is_compact_and_within_budget(name):
     kw = {k: v for k, v in {**BIRTH, **MOMENT}.items() if k in sig}
     if name == "planet_across_charts":
         kw["planet"] = "Saturn"
+    if name == "find_calculation":
+        kw["need"] = "strength of my planets"
+    if name == "start_consultation":
+        kw["question"] = "When might I marry?"
     out = fn(**kw)
     if getattr(fn, "image_output", False):  # a picture, not JSON: judge it by its PNG size
         import io

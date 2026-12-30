@@ -99,3 +99,10 @@ characters. The SVGs travel page-only (`vedic/heavy`); the model sees a short su
 
 `reference` on every chart tool accepts `lagna`, `moon`, `sun`, a planet, `house:N` or `bhavat:N` (see `chartkit.parse_reference`);
 `bhavat_bhavam` gives the sign, lord and occupants for each house and the house it points to.
+
+
+## The Shiv Shakti engine
+`vedic_mcp/shivshakti.py` decides which tools are always listed (`SHIV`). A new tool starts in Shakti: it is not listed, and
+`find_calculation` / `run_calculation` reach it. Put it in `SHIV` only if it changes data, reaches the internet, draws a card or picture,
+or answers something people ask every day. Keep `SHIV` under 28 names. If people use other words for the tool, add them to
+`ALIASES` with a test. `VEDIC_TOOLSET=all` lists everything.

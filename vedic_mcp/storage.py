@@ -6,15 +6,24 @@ a missing setting or an outage only disables the account features, never the ast
 """
 import hashlib
 import os
+import time
 from datetime import datetime, timezone
 
 import httpx
 
-TIMEOUT = 15.0
+TIMEOUT = httpx.Timeout(8.0, connect=3.0)
+COOLDOWN = 20.0          # after an outage, fail at once for this long instead of making every caller wait
+PROFILE_TTL = 24 * 3600  # how long a profile already seen may stand in while the database is down
+_down_until = 0.0
+_profiles: dict[str, tuple[float, dict]] = {}
 
 
 class StorageError(RuntimeError):
     pass
+
+
+class StorageDown(StorageError):
+    """The database did not answer. Says nothing about whether the data exists."""
 
 
 def _cfg() -> tuple[str, str]:
@@ -35,12 +44,19 @@ def _headers(key: str, prefer: str = "") -> dict:
 
 
 def _req(method: str, table: str, params: dict | None = None, body=None, prefer: str = ""):
+    global _down_until
     url, key = _cfg()
+    if time.monotonic() < _down_until:
+        raise StorageDown("the database is not answering; retrying shortly")
     try:
         r = httpx.request(method, f"{url}/rest/v1/{table}", params=params, json=body,
                           headers=_headers(key, prefer), timeout=TIMEOUT)
     except httpx.HTTPError as exc:
-        raise StorageError(f"could not reach the database: {type(exc).__name__}") from None
+        _down_until = time.monotonic() + COOLDOWN
+        raise StorageDown(f"could not reach the database: {type(exc).__name__}") from None
+    if r.status_code >= 500:
+        _down_until = time.monotonic() + COOLDOWN
+        raise StorageDown(f"database error {r.status_code}")
     if r.status_code >= 400:
         raise StorageError(f"database error {r.status_code}: {r.text[:200]}")
     return r.json() if r.text.strip() else []
@@ -76,12 +92,29 @@ def save_profile(orcid: str, label: str, birth_iso: str, lat: float, lon: float,
     row = {"orcid": orcid, "label": label, "birth_iso": birth_iso, "latitude": lat, "longitude": lon,
            "place": place, "updated_at": _now()}
     _req("POST", "vedic_profiles", {"on_conflict": "orcid"}, row, "resolution=merge-duplicates,return=minimal")
+    _remember(orcid, row)
     return row
 
 
 def get_profile(orcid: str) -> dict | None:
-    rows = _req("GET", "vedic_profiles", {"select": "*", "orcid": f"eq.{orcid}", "limit": "1"})
+    try:
+        rows = _req("GET", "vedic_profiles", {"select": "*", "orcid": f"eq.{orcid}", "limit": "1"})
+    except StorageDown:
+        seen, row = _profiles.get(orcid, (0.0, None))
+        if row and time.time() - seen < PROFILE_TTL:
+            return dict(row)
+        raise
+    _remember(orcid, rows[0] if rows else None)
     return rows[0] if rows else None
+
+
+def _remember(orcid: str, row: dict | None) -> None:
+    now = time.time()
+    for k in [k for k, (seen, _) in _profiles.items() if now - seen >= PROFILE_TTL]:
+        _profiles.pop(k, None)
+    _profiles.pop(orcid, None)
+    if row:
+        _profiles[orcid] = (now, dict(row))
 
 
 # ---------------------------------------------------------------- caches
@@ -101,7 +134,13 @@ def clear_computed(orcid: str) -> None:
 
 
 def delete_user(orcid: str) -> None:
-    """Remove everything stored for this person (profile, caches, problem reports, sign-in, then the user)."""
+    """Remove everything stored for this person (profile, caches, readings, reports, sign-in, then the user)."""
+    _profiles.pop(orcid, None)
+    try:
+        _req("DELETE", "vedic_readings", {"orcid": f"eq.{orcid}"}, prefer="return=minimal")
+    except StorageError as exc:
+        if "database error 404" not in str(exc):   # no table yet means nothing was saved there
+            raise
     _req("DELETE", "vedic_reports", {"orcid": f"eq.{orcid}"}, prefer="return=minimal")
     _req("DELETE", "vedic_computed", {"orcid": f"eq.{orcid}"}, prefer="return=minimal")
     _req("DELETE", "vedic_profiles", {"orcid": f"eq.{orcid}"}, prefer="return=minimal")
@@ -121,14 +160,19 @@ def add_refresh(token_hash: str, orcid: str, client_id: str, expires_at: str) ->
                                          "client_id": client_id, "expires_at": expires_at}, "return=minimal")
 
 
-def take_refresh(token_hash: str) -> dict | None:
-    """Atomically delete and return a refresh token row (single use, so it rotates)."""
+def get_refresh(token_hash: str) -> dict | None:
+    rows = _req("GET", "vedic_refresh", {"select": "*", "token_hash": f"eq.{token_hash}", "limit": "1"})
+    return rows[0] if rows else None
+
+
+def drop_refresh(token_hash: str) -> bool:
+    """Delete one refresh token. True only for the caller that removed it, so two racing refreshes cannot both win."""
     rows = _req("DELETE", "vedic_refresh", {"token_hash": f"eq.{token_hash}"}, prefer="return=representation")
-    if not rows:
-        return None
-    # opportunistic cleanup of expired rows
-    _req("DELETE", "vedic_refresh", {"expires_at": f"lt.{_now()}"}, prefer="return=minimal")
-    return rows[0]
+    try:  # opportunistic cleanup; its failure must not cost anyone their session
+        _req("DELETE", "vedic_refresh", {"expires_at": f"lt.{_now()}"}, prefer="return=minimal")
+    except StorageError:
+        pass
+    return bool(rows)
 
 
 # ----------------------------------------------------------------- reports
@@ -145,3 +189,21 @@ def list_reports(orcid: str | None, status: str, limit: int) -> list:
     if status != "all":
         params["status"] = f"eq.{status}"
     return _req("GET", "vedic_reports", params)
+
+
+# ---------------------------------------------------------------- readings
+def add_reading(row: dict) -> dict:
+    rows = _req("POST", "vedic_readings", None, row, "return=representation")
+    return rows[0] if rows else {}
+
+
+def list_readings(orcid: str, limit: int) -> list:
+    return _req("GET", "vedic_readings", {
+        "select": "id,created_at,kind,statement,basis,replaces_id,reason_for_change,outcome,what_happened",
+        "orcid": f"eq.{orcid}", "order": "created_at.desc", "limit": str(limit)})
+
+
+def set_outcome(orcid: str, reading_id: int, outcome: str, what_happened: str) -> bool:
+    rows = _req("PATCH", "vedic_readings", {"id": f"eq.{reading_id}", "orcid": f"eq.{orcid}"},
+                {"outcome": outcome, "what_happened": what_happened}, "return=representation")
+    return bool(rows)

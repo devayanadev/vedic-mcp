@@ -68,11 +68,23 @@ TABLE: dict[str, tuple] = {
     "show_scene": ("Play a scripted chart sequence", _R),
     "recursive_prashna": ("Predict the topic of a question (recursive prashna)", _R),
     "transit_yogas": ("Yogas and doshas forming in the sky", _R),
+    "start_consultation": ("Start a guided consultation", _R),
+    "record_reading": ("Save a reading I was given", _W),
+    "record_outcome": ("Record how a reading turned out", _W, {"idempotent": True}),
+    "whats_new": ("What's new in this server", _R),
+    "find_calculation": ("Find a specialist tool", _R),
+    "run_calculation": ("Run a specialist calculation", _R),
 }
 
 # name -> (when to use it / what to use instead, example call). Birth details are left out of the examples: leave them
 # empty to use the signed-in user's saved profile. Kept short on purpose: this text is sent with every tools/list.
 GUIDE: dict[str, tuple[str, str]] = {
+    "find_calculation": ("The listed tools do not cover the question. Always look here before saying something cannot be done.", 'find_calculation(need="best day to start a business")'),
+    "run_calculation": ("After find_calculation, to run the tool it named.", 'run_calculation(name="saturn_cycles")'),
+    "start_consultation": ("FIRST call for a personal life question. It says how to lead the conversation.", 'start_consultation(question="When might I marry?")'),
+    "record_reading": ("After the user agrees to saving what you told them. Needs sign-in.", 'record_reading(statement="A change in study around 2022", user_agreed=True, kind="past_claim")'),
+    "record_outcome": ("The user says whether a saved reading happened.", 'record_outcome(reading_id=1, outcome="miss")'),
+    "whats_new": ("The user asks what is new, what else you can do, or wants to send an idea.", "whats_new()"),
     "outlook": ("Broad 'what is coming up for me?' questions. Best first call for a chart reading.", "outlook(months=12)"),
     "apply_video": ("The user shares a YouTube link to apply to their chart. Long videos: use mode map, then section/search.", 'apply_video(video_url="https://youtu.be/VIDEO_ID")'),
     "health": ("A tool errors or results look wrong. Reports server, storage and ephemeris status.", "health()"),
@@ -214,7 +226,8 @@ def install() -> bool:
 
         async def wrapped(req):
             res = await handler(req)
-            decorate(res.root.tools)
+            from vedic_mcp import shivshakti
+            res.root.tools = [t for t in decorate(res.root.tools) if shivshakti.visible(key_for(t.name) or t.name)]
             return res
         server.request_handlers[types.ListToolsRequest] = wrapped
         try:

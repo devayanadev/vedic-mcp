@@ -460,16 +460,25 @@ def _who(token: str = "", request=None) -> str:
     return oauth.identity_from_request(request) or storage.orcid_for_token(token)
 
 
+_DOWN = ("Saved profiles cannot be reached right now; nothing is lost. Pass the birth date, time and place to go on, "
+         "or try again in a minute.")
+
+
 def resolve_birth(natal_iso: str = "", lat: float = 0.0, lon: float = 0.0, token: str = "", request=None):
     """Birth data for a tool call: explicit values win; otherwise the signed-in user's saved profile."""
     if natal_iso and str(natal_iso).strip():
         return natal_iso.strip(), float(lat), float(lon), "request"
     try:
         orcid = _who(token, request)
+    except storage.StorageDown:
+        raise RuntimeError(_DOWN) from None
     except Exception:  # noqa: BLE001
         raise ValueError("No birth data given. Pass natal_datetime_iso, natal_latitude and natal_longitude, "
                          "or sign in (connector) and call save_profile once.") from None
-    prof = storage.get_profile(orcid)
+    try:
+        prof = storage.get_profile(orcid)
+    except storage.StorageDown:
+        raise RuntimeError(_DOWN) from None
     if not prof:
         raise ValueError("No saved profile yet: call save_profile once, or pass the birth data.")
     return prof["birth_iso"], float(prof["latitude"]), float(prof["longitude"]), "saved_profile"

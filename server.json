@@ -3,7 +3,7 @@
   "name": "io.github.dev2180/vedic-mcp",
   "description": "Vedic astrology (Jyotish) MCP server: charts, dashas, transits and panchanga for AI assistants.",
   "repository": {
-    "url": "https://github.com/dev2180/vedic-mcp",
+    "url": "https://github.com/devayanadev/vedic-mcp",
     "source": "github"
   },
   "version": "0.1.0",

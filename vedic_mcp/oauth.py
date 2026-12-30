@@ -302,11 +302,22 @@ async def token(request):
             _USED_CODES[code["j"]] = time.time() + 2 * CODE_TTL
             return _json(_issue(code["o"], chash))
         if grant == "refresh_token":
-            row = storage.take_refresh(storage.hash_token(form.get("refresh_token", "")))
+            old = storage.hash_token(form.get("refresh_token", ""))
+            row = storage.get_refresh(old)
             if not row or row["client_id"] != chash or datetime.fromisoformat(
                     row["expires_at"].replace("Z", "+00:00")) < datetime.now(timezone.utc):
                 return _oauth_error("invalid_grant", "refresh token is invalid or expired")
-            return _json(_issue(row["orcid"], chash))
+            # Store the new token BEFORE removing the old one: the other order signs people out if the database
+            # stops answering in between.
+            fresh = _issue(row["orcid"], chash)
+            try:
+                won = storage.drop_refresh(old)
+            except storage.StorageDown:
+                won = True   # the new token is saved and usable; the old one lapses at its own expiry
+            if not won:      # another request used this token first
+                storage.drop_refresh(storage.hash_token(fresh["refresh_token"]))
+                return _oauth_error("invalid_grant", "refresh token was already used")
+            return _json(fresh)
     except storage.StorageError as exc:
         return _oauth_error("server_error", str(exc)[:120], 503)
     return _oauth_error("unsupported_grant_type")
