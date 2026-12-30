@@ -10,7 +10,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://dev2180-vedic-mcp-space.hf.space/mcp"
+      "url": "https://vedic.devayana.dev/mcp"
     }
   ]
 }

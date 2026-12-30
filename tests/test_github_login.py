@@ -118,6 +118,6 @@ def test_identity_rules_and_database_rule_agree():
     good = ["0000-0002-1825-0097", "0000-0001-5109-370X", "github:1", "github:4242", "github:" + "9" * 20]
     bad = ["github:0", "github:012", "github:", "github:abc", "github:" + "9" * 21, "GitHub:5", "", "x@y.z", "github:5 ", "1234"]
     assert all(account.valid_identity(v) for v in good) and not any(account.valid_identity(v) for v in bad)
-    sql = open(os.path.join(ROOT, "migrations", "2026-12-10-allow-github-identity.sql")).read()
+    sql = open(os.path.join(ROOT, "migrations", "2026-12-30-allow-google-identity.sql")).read()
     rule = re.search(r"orcid ~ '(.+?)'\)", sql).group(1)
     assert rule == account.IDENT_RE.pattern  # the SQL rule is the same text as the Python rule

@@ -25,8 +25,12 @@ ORCID_RE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 GITHUB_AUTHORIZE = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN = "https://github.com/login/oauth/access_token"
 GITHUB_USER = "https://api.github.com/user"
-# A user is identified by an ORCID iD or by "github:<numeric account id>" (the id never changes; the login name can).
-IDENT_RE = re.compile(r"^(\d{4}-\d{4}-\d{4}-\d{3}[\dX]|github:[1-9]\d{0,19})$")
+GOOGLE_AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
+GOOGLE_USER = "https://openidconnect.googleapis.com/v1/userinfo"
+NAMES = {"google": "Google", "github": "GitHub", "orcid": "ORCID"}
+# A user is identified by an ORCID iD, "github:<numeric account id>" or "google:<subject id>" (ids never change).
+IDENT_RE = re.compile(r"^(\d{4}-\d{4}-\d{4}-\d{3}[\dX]|github:[1-9]\d{0,19}|google:\d{1,255})$")
 
 
 def valid_identity(value) -> bool:
@@ -35,6 +39,16 @@ def valid_identity(value) -> bool:
 
 def github_enabled() -> bool:
     return bool(os.environ.get("GITHUB_CLIENT_ID", "").strip() and os.environ.get("GITHUB_CLIENT_SECRET", "").strip())
+
+
+def google_enabled() -> bool:
+    return bool(os.environ.get("GOOGLE_CLIENT_ID", "").strip() and os.environ.get("GOOGLE_CLIENT_SECRET", "").strip())
+
+
+def providers() -> list[str]:
+    """Sign-in choices offered to people, in the order shown."""
+    found = [n for n, on in (("google", google_enabled()), ("github", github_enabled())) if on]
+    return found or ["orcid"]
 
 
 def default_provider() -> str:
@@ -58,6 +72,13 @@ def redirect_uri(provider: str = "orcid") -> str:
 
 def authorize_url(provider: str, state: str) -> str | None:
     """The provider's sign-in address for this state, or None when that provider is not configured."""
+    if provider == "google":
+        if not google_enabled():
+            return None
+        # openid only: Google returns a stable account id, no email address or name
+        return GOOGLE_AUTHORIZE + "?" + urlencode({"client_id": os.environ["GOOGLE_CLIENT_ID"].strip(),
+                                                   "redirect_uri": redirect_uri("google"), "response_type": "code",
+                                                   "scope": "openid", "state": state, "prompt": "select_account"})
     if provider == "github":
         cid = os.environ.get("GITHUB_CLIENT_ID", "").strip()
         if not cid or not github_enabled():
@@ -222,7 +243,7 @@ def _page(inner: str, status: int = 200, wide: bool = False):
 
 async def _login(provider: str):
     from starlette.responses import RedirectResponse
-    name = "GitHub" if provider == "github" else "ORCID"
+    name = NAMES[provider]
     try:
         nonce = secrets.token_urlsafe(16)
         state = make_state(nonce)
@@ -268,6 +289,32 @@ async def _github_identity(code: str):
         return None, _page("<h2>Sign-in failed</h2><p>GitHub did not return an account id.</p>", 502)
     login_name = re.sub(r"[^A-Za-z0-9-]", "", str(info.get("login", "")))[:39]
     return (f"github:{uid}", login_name or f"id {uid}"), None
+
+
+async def google_login(request):
+    return await _login("google")
+
+
+async def _google_identity(code: str):
+    """Trade a Google code for the account's subject id. Returns ((identity, label), None) or (None, error_response)."""
+    try:
+        async with httpx.AsyncClient(timeout=20) as c:
+            r = await c.post(GOOGLE_TOKEN, data={
+                "client_id": os.environ.get("GOOGLE_CLIENT_ID", "").strip(),
+                "client_secret": os.environ.get("GOOGLE_CLIENT_SECRET", "").strip(),
+                "grant_type": "authorization_code", "code": code, "redirect_uri": redirect_uri("google")})
+            access = r.json().get("access_token") if r.status_code == 200 else None
+            if not access:
+                return None, _page(f"<h2>Sign-in failed</h2><p>Google refused the code (HTTP {r.status_code}).</p>"
+                                   "<p>Start the sign-in again.</p>", 502)
+            u = await c.get(GOOGLE_USER, headers={"Authorization": f"Bearer {access}"})
+            info = u.json() if u.status_code == 200 else {}
+    except Exception as exc:  # noqa: BLE001
+        return None, _page(f"<h2>Sign-in failed</h2><p>Could not reach Google ({type(exc).__name__}).</p>", 502)
+    uid = str(info.get("sub", ""))
+    if not re.fullmatch(r"\d{1,255}", uid):
+        return None, _page("<h2>Sign-in failed</h2><p>Google did not return an account id.</p>", 502)
+    return (f"google:{uid}", "Google account"), None
 
 
 async def _exchange(code: str):
@@ -344,6 +391,8 @@ async def _callback(request, provider: str):
 
 async def _identity(provider: str, code: str):
     """(identity, label) for a provider's code, or (None, error_response)."""
+    if provider == "google":
+        return await _google_identity(code)
     if provider == "github":
         return await _github_identity(code)
     orcid, bad = await _exchange(code)
@@ -358,11 +407,20 @@ async def github_callback(request):
     return await _callback(request, "github")
 
 
+async def google_callback(request):
+    return await _callback(request, "google")
+
+
+def buttons(links: list[tuple[str, str]]) -> str:
+    """One button per sign-in choice; the first is the highlighted one."""
+    return "".join(f"<p><a class='btn{' primary' if i == 0 else ''}' href='{html.escape(url)}'>"
+                   f"Sign in with {NAMES[name]}</a></p>" for i, (name, url) in enumerate(links))
+
+
 async def landing(request):
-    gh = ("<p><a class='btn primary' href='/auth/github/login'>Sign in with GitHub</a></p>" if github_enabled() else "")
-    orc = f"<p><a class='btn{'' if gh else ' primary'}' href='/auth/orcid/login'>Sign in with ORCID</a></p>"
     return _page("<h2>Your Vedic MCP account</h2><p>Sign in to save your birth details and "
-                 f"use them from Claude, ChatGPT or any MCP client.</p>{gh}{orc}"
+                 f"use them from Claude, ChatGPT or any MCP client.</p>"
+                 + buttons([(n, f"/auth/{n}/login") for n in providers() + ([] if "orcid" in providers() else ["orcid"])]) +
                  "<p class=fine>To connect Claude or ChatGPT, add the connector URL and sign in there instead.</p>")
 
 
@@ -383,17 +441,16 @@ def attach(app) -> None:
     app.router.routes[0:0] = pages.routes() + [Route("/icon.png", icon), Route("/favicon.ico", icon),
                               Route("/apple-touch-icon.png", icon), Route("/auth", landing), Route("/auth/", landing),
                               Route("/auth/orcid/login", login), Route("/auth/orcid/callback", callback),
-                              Route("/auth/github/login", github_login), Route("/auth/github/callback", github_callback)]
+                              Route("/auth/github/login", github_login), Route("/auth/github/callback", github_callback),
+                              Route("/auth/google/login", google_login), Route("/auth/google/callback", google_callback)]
 
 
 def ui() -> None:
     """Account tab (call inside a Blocks/Tabs context)."""
     import gradio as gr
-    prov = default_provider()
-    link = base_url() + f"/auth/{prov}/login"
+    link = base_url() + "/auth"
     gr.Markdown("## Account\nSign in to save your birth details and get a private token for AI "
-                f"tools.\n\n<a href=\"{link}\" target=\"_blank\" rel=\"noopener\">Sign in with "
-                f"{'GitHub' if prov == 'github' else 'ORCID'}</a>")
+                f"tools.\n\n<a href=\"{link}\" target=\"_blank\" rel=\"noopener\">Sign in</a>")
 
 
 # ------------------------------------------------------------------ tools

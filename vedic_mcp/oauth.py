@@ -204,10 +204,16 @@ async def authorize(request):
         return err("invalid_target")
     nonce = secrets.token_urlsafe(16)
     pend = seal("pending", {"cid": _h(q["client_id"]), "cn": client["n"], "ru": ru, "cc": cc, "st": state, "n": nonce}, 600)
-    url = account.authorize_url(account.default_provider(), "oauth." + pend)
-    if not url:
+    names = account.providers()
+    links = [(n, account.authorize_url(n, "oauth." + pend)) for n in names]
+    if not all(url for _, url in links):
         return _error_page("Sign-in is not configured on this server.", 503)
-    resp = RedirectResponse(url, status_code=302)
+    if len(links) == 1:
+        resp = RedirectResponse(links[0][1], status_code=302)
+    else:
+        resp = account._page(f"<h2>Sign in to connect {html.escape(client['n'])}</h2>"
+                             "<p>Vedic astrology calculations for your AI assistant.</p>" + account.buttons(links)
+                             + "<p class=fine>Only your account id is stored. No email, name or picture.</p>")
     resp.set_cookie(account.COOKIE, nonce, max_age=600, httponly=True, secure=True, samesite="lax")
     return resp
 

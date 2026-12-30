@@ -14,8 +14,8 @@ A Vedic astrology (Jyotish) server for Claude, ChatGPT and other MCP clients. It
 and drawings; the assistant does the reading. Lahiri sidereal, whole-sign houses, Swiss Ephemeris. A hobby and research
 project, built to learn.
 
-**Hosted connector:** `https://dev2180-vedic-mcp-space.hf.space/mcp` (sign in with GitHub, once).
-Without sign-in: `https://dev2180-vedic-mcp-space.hf.space/gradio_api/mcp/` (pass your birth details in each call).
+**Hosted connector:** `https://vedic.devayana.dev/mcp` (sign in with Google or GitHub, once).
+Without sign-in: `https://vedic.devayana.dev/gradio_api/mcp/` (pass your birth details in each call).
 
 ## What it does
 

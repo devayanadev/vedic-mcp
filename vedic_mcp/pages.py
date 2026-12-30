@@ -36,8 +36,8 @@ def _days(seconds: int) -> str:
 
 def privacy_inner() -> str:
     from vedic_mcp import account, oauth
-    gh = account.github_enabled()
-    signin = "GitHub (no permissions beyond your public profile) or ORCID" if gh else "ORCID"
+    names = [account.NAMES[n] for n in account.providers()]
+    signin = ", ".join(names) + (" or ORCID" if "ORCID" not in names else "")
     return f"""<h2>Privacy</h2>
 <p class=fine>Last updated {UPDATED}. Vedic MCP is a personal research project run by {_operator()}. It has no
 commercial purpose, no ads, no analytics and no tracking, and it never sells or shares data.</p>
@@ -48,8 +48,8 @@ the server keeps its last few error messages in memory for debugging, and an err
 and the hosting service (Hugging Face) may keep its own ordinary operating logs, which Vedic MCP does not control.</p>
 
 <h3>If you sign in</h3>
-<p>You sign in with {signin}. Vedic MCP stores only an identifier: your GitHub numeric account id or your ORCID iD.
-It never stores your email address, name, picture or anything else from those services. The GitHub token is used once,
+<p>You sign in with {signin}. Vedic MCP stores only an identifier: your Google or GitHub account id, or your ORCID iD.
+It never stores your email address, name, picture or anything else from those services. Any token from them is used once,
 to read that id, and is discarded.</p>
 <ul>
 <li><b>Sign-in sessions.</b> An access token lasts {_days(oauth.ACCESS_TTL)}. A refresh token lasts
@@ -66,7 +66,7 @@ your identifier if you are signed in, and the last five server error messages.</
 <ul>
 <li><b>Supabase</b> hosts the database (all tables have row-level security; only the server's own key can read them).</li>
 <li><b>Hugging Face</b> hosts the server.</li>
-<li><b>GitHub or ORCID</b> handle the sign-in screen.</li>
+<li><b>Google, GitHub or ORCID</b> handle the sign-in screen.</li>
 <li><b>YouTube and a transcript service (supadata.ai)</b> are contacted only by the <code>apply_video</code> tool, and
 receive only the video link. No birth details are sent.</li>
 <li><b>Your AI assistant</b> (Claude, ChatGPT or another) sees what you type and what the tools return, under its own
