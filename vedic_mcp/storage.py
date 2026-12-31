@@ -80,7 +80,7 @@ def set_user_token(orcid: str, token: str) -> None:
 def orcid_for_token(token: str) -> str:
     token = (token or "").strip()
     if not token:
-        raise StorageError("token required: sign in with ORCID on the Account tab to get one")
+        raise StorageError("not signed in: connect with the /mcp address and sign in, or paste a token from the Account tab")
     rows = _req("GET", "vedic_users", {"select": "orcid", "token_hash": f"eq.{hash_token(token)}", "limit": "1"})
     if not rows:
         raise StorageError("token not recognised (it is replaced each time you sign in again)")

@@ -91,13 +91,33 @@ def _h(value: str) -> str:
 
 
 def identity_from_request(request) -> str | None:
-    """The identity (ORCID iD or github:<id>) the gate verified for this call, or None. Safe to call with request=None."""
-    try:
-        value = request.headers.get(IDENT_HEADER.decode(), "") if request is not None else ""
-        body = unseal("ident", value) if value else None
-        return body["o"] if body and account.valid_identity(body.get("o", "")) else None
-    except Exception:  # noqa: BLE001
+    """The verified identity (ORCID iD or github:<id>) for this call, or None. Safe to call with request=None.
+
+    Trusts the gate's signed header first, then the connector's own signed access token. The fallback keeps
+    sign-in working when the header is lost on the way, or when the client calls the public MCP path."""
+    if request is None:
         return None
+    for read in (_from_gate, _from_bearer):
+        try:
+            body = read(request)
+            if body and account.valid_identity(body.get("o", "")):
+                return body["o"]
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+def _from_gate(request) -> dict | None:
+    value = request.headers.get(IDENT_HEADER.decode(), "")
+    return unseal("ident", value) if value else None
+
+
+def _from_bearer(request) -> dict | None:
+    auth = request.headers.get("authorization", "")
+    if auth[:11].lower() != "bearer vat_":
+        return None
+    body = unseal("access", auth[11:].strip())
+    return body if body and body.get("aud") == resource() else None
 
 
 # --------------------------------------------------------------- responses
