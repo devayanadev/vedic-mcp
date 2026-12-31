@@ -128,106 +128,55 @@ def _seal_uri() -> str:
         return ""
 
 
-_RASHI = "♈︎♉︎♊︎♋︎♌︎♍︎♎︎♏︎♐︎♑︎♒︎♓︎"
-
-
 def _sky() -> str:
-    """Decorative backdrop: a slowly turning zodiac wheel with the nine grahas orbiting."""
-    glyphs = "".join(f"<b style='--i:{i}'>{g}</b>" for i, g in enumerate(_RASHI.replace("︎", "︎|").split("|")[:12]))
-    rings = ("<svg viewBox='-500 -500 1000 1000' aria-hidden=true>"
-             "<defs><radialGradient id=g><stop offset=0 stop-color='#ffd98a' stop-opacity=.55 />"
-             "<stop offset=1 stop-color='#ffd98a' stop-opacity=0 /></radialGradient></defs>"
-             "<circle r=120 fill='url(#g)' />"
-             + "".join(f"<circle r={r} fill=none stroke='#e9c46a' stroke-opacity={o} stroke-width={w} />"
-                       for r, o, w in ((470, .5, 1.5), (430, .25, 1), (330, .3, 1), (240, .22, 1), (150, .3, 1)))
-             + "".join(f"<line x1=0 y1=-470 x2=0 y2=-330 stroke='#e9c46a' stroke-opacity=.28 "
-                       f"transform='rotate({k * 30})' />" for k in range(12))
-             + "<g class=o1><circle cx=0 cy=-150 r=7 fill='#ffe9a8' /><circle cx=150 cy=0 r=5 fill='#cfd8ff' />"
-               "<circle cx=-106 cy=106 r=5 fill='#ff7a6b' /></g>"
-               "<g class=o2><circle cx=0 cy=-240 r=6 fill='#7be0b0' /><circle cx=240 cy=0 r=8 fill='#ffd24d' />"
-               "<circle cx=-170 cy=170 r=6 fill='#ff9ad5' /></g>"
-               "<g class=o3><circle cx=0 cy=-330 r=7 fill='#8aa4ff' /><circle cx=330 cy=0 r=5 fill='#9aa0b4' />"
-               "<circle cx=-233 cy=233 r=5 fill='#b7a58a' /></g></svg>")
-    return f"<div class=sky><div class=wheel>{rings}<div class=glyphs>{glyphs}</div></div><div class=stars></div></div>"
+    """Backdrop painted by Chitra, Devayana's theme engine: a lamp on a hill, its light rising as threads."""
+    return "<div class=sky aria-hidden=true></div>"
 
 
 _CSS = """
 *{box-sizing:border-box}
-html{background:#070614}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem;position:relative;
-overflow-x:hidden;color:#efe9ff;line-height:1.6;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-background:radial-gradient(900px 600px at 50% 40%,#2a1a5e 0%,#120c33 55%,#070614 100%)}
-.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.stars{position:absolute;inset:0;opacity:.9;background-image:
-radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#ffe9b8,transparent),
-radial-gradient(1.5px 1.5px at 30% 72%,#fff,transparent),radial-gradient(1px 1px at 88% 66%,#cfe0ff,transparent),
-radial-gradient(1px 1px at 55% 90%,#fff,transparent),radial-gradient(1.3px 1.3px at 6% 52%,#ffe9b8,transparent),
-radial-gradient(1px 1px at 66% 36%,#fff,transparent),radial-gradient(1px 1px at 44% 8%,#cfe0ff,transparent),
-radial-gradient(1.2px 1.2px at 94% 90%,#fff,transparent),radial-gradient(1px 1px at 20% 92%,#ffe9b8,transparent);
-animation:tw 6s ease-in-out infinite alternate}
-@keyframes tw{from{opacity:.55}to{opacity:1}}
-.wheel{position:absolute;left:50%;top:50%;width:max(130vmin,760px);height:max(130vmin,760px);margin:calc(max(130vmin,760px)/-2) 0 0 calc(max(130vmin,760px)/-2);
-opacity:.8;filter:drop-shadow(0 0 14px #e9c46a55);animation:spin 240s linear infinite}
-.wheel svg{position:absolute;inset:0;width:100%;height:100%}
-.o1{animation:spin 40s linear infinite;transform-origin:0 0}.o2{animation:spin 90s linear infinite reverse;transform-origin:0 0}
-.o3{animation:spin 160s linear infinite;transform-origin:0 0}
-.glyphs b{position:absolute;left:50%;top:50%;font-weight:400;font-size:clamp(1.4rem,4vmin,2.6rem);color:#f4d98a;text-shadow:0 0 12px #e9c46a88;
-width:2rem;height:2rem;margin:-1rem;text-align:center;line-height:2rem;
-transform:rotate(calc(var(--i)*30deg + 15deg)) translateY(calc(max(130vmin,760px)*-.4)) rotate(calc(var(--i)*-30deg - 15deg))}
-@keyframes spin{to{transform:rotate(360deg)}}
-.card{position:relative;width:100%;max-width:27rem;padding:1.9rem 1.6rem 1.4rem;border-radius:22px;
-background:linear-gradient(160deg,#1d174799,#0e0a2ab3);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
-border:1px solid transparent;background-clip:padding-box;
-box-shadow:0 0 0 1px #e9c46a55,0 0 40px #7c5cff33,0 30px 80px #000a, inset 0 1px 0 #ffffff14}
-.seal{position:absolute;left:50%;top:-46px;width:92px;height:92px;margin-left:-46px;border-radius:50%;
-padding:4px;background:conic-gradient(from 200deg,#ffe9a8,#c98f2a,#fff1c2,#b9801f,#ffe9a8);
-box-shadow:0 0 0 6px #120c33,0 0 34px #e9c46a77,0 10px 30px #000a}
-.seal img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0b0824}
-.card.has-seal{padding-top:3.4rem;margin-top:2.6rem}
-.card:before,.card:after{content:"✦";position:absolute;color:#e9c46a;font-size:.85rem;opacity:.9}
-.card:before{top:.6rem;left:.8rem}.card:after{bottom:.6rem;right:.8rem}
-.brand{display:flex;align-items:center;justify-content:center;gap:.55rem;margin:.1rem 0 1.3rem;
-font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;letter-spacing:.32em;text-transform:uppercase;
-font-size:.78rem;color:#e9c46a}
-.brand i{font-style:normal;font-size:1.15rem;letter-spacing:0}
-.brand:before,.brand:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#e9c46a88)}
-.brand:after{background:linear-gradient(270deg,transparent,#e9c46a88)}
-h2{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;font-weight:600;font-size:1.85rem;line-height:1.2;
-margin:.2rem 0 .9rem;text-align:center;background:linear-gradient(180deg,#fff3c9,#e9b94f);-webkit-background-clip:text;
-background-clip:text;color:transparent}
-p{margin:.55rem 0;color:#d6cff5}
-code{background:#0b0824;border:1px solid #e9c46a44;border-radius:6px;padding:.05rem .4rem;font-size:.88em;color:#f6e7b4}
-.who{text-align:center;color:#a79fd8;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;margin:.3rem 0 .4rem}
-.chip{display:flex;width:max-content;max-width:100%;align-items:center;gap:.55rem;margin:.1rem auto 1.2rem;padding:.4rem .95rem;
-border-radius:999px;background:#0b0824cc;border:1px solid #e9c46a66;color:#fff;font-size:.98rem;letter-spacing:.04em}
-.chip:before{content:"";width:.65rem;height:.65rem;border-radius:50%;background:#a6ce39;box-shadow:0 0 10px #a6ce39aa}
-.perm{list-style:none;padding:0;margin:.4rem 0 1.4rem}
-.perm li{display:flex;gap:.7rem;align-items:baseline;padding:.55rem .2rem;color:#ece6ff;border-top:1px solid #e9c46a22}
-.perm li:first-child{border-top:0}
-.perm li:before{content:"✦";color:#e9c46a;font-size:.8rem}
-.btns{display:flex;gap:.7rem}
-button,.btn{flex:1;font:inherit;font-weight:700;letter-spacing:.03em;border-radius:14px;padding:.9rem 1rem;cursor:pointer;
-text-align:center;text-decoration:none;display:block;border:1px solid transparent;transition:transform .12s,filter .12s}
+html{background:#050406}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:1.2rem 1.6rem;
+overflow-x:hidden;color:#fbeed6;line-height:1.55;font-family:Mukta,system-ui,sans-serif}
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#050406 url(/chitra-l.webp) 30% 60%/cover no-repeat}
+.card{width:100%;max-width:23rem;text-align:center;text-shadow:0 1px 10px #050406,0 0 3px #050406}
+.seal img{display:block;width:58px;height:58px;margin:0 auto .2rem;object-fit:cover;opacity:.9;
+-webkit-mask-image:radial-gradient(circle,#000 45%,transparent 72%);mask-image:radial-gradient(circle,#000 45%,transparent 72%)}
+.brand{color:#e8a96a;font-size:.95rem}
+.brand i{display:none}
+h2{font:400 2.1rem/1.15 Yatra,Georgia,serif;margin:.15rem 0 .5rem;text-wrap:balance;color:#fbeed6}
+p{margin:.5rem 0;color:#e6d6c0}
+a{color:#f3b36f}
+button,.btn{flex:1;display:block;width:100%;font:400 1.25rem/1.4 Yatra,Georgia,serif;color:#fbeed6;cursor:pointer;
+text-align:center;text-decoration:none;background:transparent;border:0;padding:.8rem 1rem .9rem;position:relative;text-shadow:inherit}
+button:after,.btn:after{content:"";position:absolute;left:8%;right:8%;bottom:.3rem;height:1px;
+background:linear-gradient(90deg,transparent,#c9855266,transparent)}
+.primary{color:#ffe3b0}
+.primary:after{left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#e2571c,#fff1d6,#e2571c,transparent);
+box-shadow:0 0 14px #e2571caa}
+button:hover,.btn:hover,button:focus-visible,.btn:focus-visible{background:radial-gradient(60% 80% at 50% 60%,#e2571c33,transparent)}
 button:active,.btn:active{transform:scale(.98)}
-.primary{background:linear-gradient(180deg,#ffe08a,#e0a93a);color:#2b1b00;box-shadow:0 8px 24px #e0a93a44}
-.primary:hover{filter:brightness(1.07)}
-.ghost{background:transparent;color:#e9d9a6;border-color:#e9c46a66}
-.ghost:hover{background:#e9c46a14}
-.fine{color:#8f88c8;font-size:.8rem;margin:1.1rem 0 0;text-align:center}
-.token{background:#0b0824;border:1px dashed #e9c46a88;border-radius:12px;padding:.9rem;user-select:all;
-font:.82rem ui-monospace,Menlo,Consolas,monospace;color:#f6e7b4;word-break:break-all;white-space:pre-wrap}
-.warn{margin-top:.9rem;background:#2a1a10cc;border:1px solid #8a5a24;border-radius:12px;padding:.7rem .9rem;color:#f6d7a6;font-size:.9rem}
-a{color:#ffd98a}
-.card.wide{max-width:46rem}
-.card.wide h2{font-size:1.7rem}.card.wide h3{margin:1.4rem 0 .4rem;font-size:1.05rem;color:#f6e7b4}
-.card.wide p,.card.wide li{line-height:1.6}
-.tools{list-style:none;padding:0;margin:.4rem 0}.tools li{padding:.45rem 0;border-top:1px solid #e9c46a22;font-size:.93rem}
-.tools code{margin-right:.4rem}.tools .w{color:#f6d7a6;font-size:.8rem;margin-left:.4rem}
-details>summary{cursor:pointer;color:#ffd98a;margin:.4rem 0}
-@media (prefers-reduced-motion:reduce){.wheel,.o1,.o2,.o3,.stars{animation:none}}
+.btns{display:flex;gap:.7rem}
+.who{color:#c9a98c;font-size:.85rem;margin:.3rem 0}
+.chip{display:block;color:#ffe3b0;font-size:1.1rem;margin:0 0 .8rem}
+.perm{list-style:none;padding:0;margin:.4rem 0 .9rem}
+.perm li{padding:.25rem 0;color:#f0e2cc}
+.fine{color:#b7a08a;font-size:.82rem;margin:.9rem 0 0}
+code{background:#140b0c;border-radius:6px;padding:.05rem .4rem;font-size:.88em;color:#ffe3b0}
+.token{background:#0d0809e6;border:1px dashed #c9855288;border-radius:12px;padding:.9rem;user-select:all;
+font:.82rem ui-monospace,Menlo,Consolas,monospace;color:#ffe3b0;word-break:break-all;white-space:pre-wrap;text-align:left}
+.warn{margin-top:.9rem;color:#f6c98a;font-size:.9rem}
+.card.wide{max-width:46rem;text-align:left;background:#050406e6;box-shadow:0 0 60px 40px #050406e6;margin:2rem 0}
+.card.wide h2{font-size:1.8rem}.card.wide h3{margin:1.4rem 0 .4rem;font:400 1.2rem Yatra,Georgia,serif;color:#ffe3b0}
+.tools{list-style:none;padding:0;margin:.4rem 0}.tools li{padding:.45rem 0;border-top:1px solid #c9855233;font-size:.93rem}
+.tools code{margin-right:.4rem}.tools .w{color:#f6c98a;font-size:.8rem;margin-left:.4rem}
+details>summary{cursor:pointer;color:#f3b36f;margin:.4rem 0}
+@media (orientation:portrait){.sky{background-image:url(/chitra-p.webp);background-size:auto 100%;background-position:50% -12vh}
+body{align-items:flex-end}}
+@media (orientation:landscape) and (min-width:860px){body{justify-content:flex-end;padding-right:8vw}}
 """
 _PAGE = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-         "<title>Vedic MCP</title><link rel=icon href=/icon.png><link rel=apple-touch-icon href=/icon.png><style>" + _CSS + "</style><body>" + _sky() + "<main class='card has-seal'>"
+         "<title>Vedic MCP</title><link rel=icon href=/icon.png><link rel=apple-touch-icon href=/icon.png><link rel=stylesheet href=/chitra-fonts.css><style>" + _CSS + "</style><body>" + _sky() + "<main class='card has-seal'>"
          "<div class=seal><img alt='' src='" + _seal_uri() + "'></div>"
          "<div class=brand><i>&#9788;</i><span>Vedic MCP</span></div>@@CONTENT@@"
          "<p class=fine><a href='/help'>Help</a> &middot; <a href='/privacy'>Privacy</a> &middot; <a href='/terms'>Terms</a> &middot; <a href='/support'>Support</a></p>"
@@ -424,6 +373,23 @@ async def landing(request):
                  "<p class=fine>To connect Claude or ChatGPT, add the connector URL and sign in there instead.</p>")
 
 
+async def painting(request):
+    from starlette.responses import Response
+    name = "chitra-p.webp" if request.url.path.endswith("-p.webp") else "chitra-l.webp"
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
+            data = f.read()
+    except OSError:
+        return Response(status_code=404)
+    return Response(data, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
+
+
+async def fonts(request):
+    from starlette.responses import Response
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "chitra-fonts.css"), "rb") as f:
+        return Response(f.read(), media_type="text/css", headers={"Cache-Control": "public, max-age=86400"})
+
+
 async def icon(request):
     from starlette.responses import Response
     try:
@@ -439,7 +405,8 @@ def attach(app) -> None:
     from starlette.routing import Route
     from vedic_mcp import pages
     app.router.routes[0:0] = pages.routes() + [Route("/icon.png", icon), Route("/favicon.ico", icon),
-                              Route("/apple-touch-icon.png", icon), Route("/auth", landing), Route("/auth/", landing),
+                              Route("/apple-touch-icon.png", icon), Route("/auth", landing),
+                              Route("/chitra-fonts.css", fonts), Route("/chitra-p.webp", painting), Route("/chitra-l.webp", painting), Route("/auth/", landing),
                               Route("/auth/orcid/login", login), Route("/auth/orcid/callback", callback),
                               Route("/auth/github/login", github_login), Route("/auth/github/callback", github_callback),
                               Route("/auth/google/login", google_login), Route("/auth/google/callback", google_callback)]
